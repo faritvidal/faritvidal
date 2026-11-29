@@ -11,7 +11,7 @@ jobs:
   achievements:
     runs-on: ubuntu-latest
     steps:
-      - uses: lowlighter/metrics@latest
+      - uses: ShawnXxy/metrics@1e49d0b8b932624dd7762147e35ccc137eda09f1 # fork con fix (lowlighter/metrics#1834)
         with:
           filename: achievements.svg
           token: ${{ secrets.METRICS_SECRET }}
@@ -90,7 +90,7 @@ jobs:
   habits:
     runs-on: ubuntu-latest
     steps:
-      - uses: lowlighter/metrics@latest
+      - uses: ShawnXxy/metrics@1e49d0b8b932624dd7762147e35ccc137eda09f1 # fork con fix (lowlighter/metrics#1834)
         with:
           filename: github-habits.svg
           token: ${{ secrets.METRICS_SECRET }}
