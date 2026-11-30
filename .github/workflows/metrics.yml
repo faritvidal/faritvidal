@@ -11,6 +11,19 @@ jobs:
   achievements:
     runs-on: ubuntu-latest
     steps:
+      # El Dockerfile del fork no compila (gem licensed/nokogiri). Se parte de la imagen
+      # oficial v3.34 y se le copian solo los archivos del fix (lowlighter/metrics#1834).
+      # La action del fork encuentra la imagen "metrics:forked-<version>" ya creada y no la reconstruye.
+      - name: Preparar imagen de metrics con el fix
+        run: |
+          src=https://raw.githubusercontent.com/ShawnXxy/metrics/1e49d0b8b932624dd7762147e35ccc137eda09f1
+          mkdir -p metrics-fix && cd metrics-fix
+          for f in achievements/list/users.mjs achievements/queries/achievements.graphql habits/index.mjs; do
+            curl -fsSL --create-dirs -o "plugins/$f" "$src/source/plugins/$f"
+          done
+          version=$(curl -fsSL "$src/package.json" | jq -r .version)
+          printf 'FROM ghcr.io/lowlighter/metrics:v3.34\nCOPY plugins/ /metrics/source/plugins/\n' > Dockerfile
+          docker build -t "metrics:forked-$version" .
       - uses: ShawnXxy/metrics@1e49d0b8b932624dd7762147e35ccc137eda09f1 # fork con fix (lowlighter/metrics#1834)
         with:
           filename: achievements.svg
@@ -39,7 +52,7 @@ jobs:
           user: faritvidal
           template: classic
           base: header
-          config_timezone: ${{ secrets.USER_TIMEZONE }}
+          config_timezone: America/Costa_Rica
   lines:
     runs-on: ubuntu-latest
     steps:
@@ -66,7 +79,7 @@ jobs:
           user: faritvidal
           template: classic
           base: activity, community
-          config_timezone: ${{ secrets.USER_TIMEZONE }}
+          config_timezone: America/Costa_Rica
 
   iso_calender:
     runs-on: ubuntu-latest
@@ -83,19 +96,32 @@ jobs:
           user: faritvidal
           template: classic
           base: ""
-          config_timezone: ${{ secrets.USER_TIMEZONE }}
+          config_timezone: America/Costa_Rica
           plugin_isocalendar: yes
           plugin_isocalendar_duration: half-year
 
   habits:
     runs-on: ubuntu-latest
     steps:
+      # El Dockerfile del fork no compila (gem licensed/nokogiri). Se parte de la imagen
+      # oficial v3.34 y se le copian solo los archivos del fix (lowlighter/metrics#1834).
+      # La action del fork encuentra la imagen "metrics:forked-<version>" ya creada y no la reconstruye.
+      - name: Preparar imagen de metrics con el fix
+        run: |
+          src=https://raw.githubusercontent.com/ShawnXxy/metrics/1e49d0b8b932624dd7762147e35ccc137eda09f1
+          mkdir -p metrics-fix && cd metrics-fix
+          for f in achievements/list/users.mjs achievements/queries/achievements.graphql habits/index.mjs; do
+            curl -fsSL --create-dirs -o "plugins/$f" "$src/source/plugins/$f"
+          done
+          version=$(curl -fsSL "$src/package.json" | jq -r .version)
+          printf 'FROM ghcr.io/lowlighter/metrics:v3.34\nCOPY plugins/ /metrics/source/plugins/\n' > Dockerfile
+          docker build -t "metrics:forked-$version" .
       - uses: ShawnXxy/metrics@1e49d0b8b932624dd7762147e35ccc137eda09f1 # fork con fix (lowlighter/metrics#1834)
         with:
           filename: github-habits.svg
           token: ${{ secrets.METRICS_SECRET }}
           committer_token: ${{ secrets.GITHUB_TOKEN }}
-          config_timezone: ${{ secrets.USER_TIMEZONE }} # Set timezone
+          config_timezone: America/Costa_Rica # Set timezone
           user: faritvidal
           base: ""
           template: classic
@@ -120,7 +146,7 @@ jobs:
           user: faritvidal
           template: classic
           base: ""
-          config_timezone: ${{ secrets.USER_TIMEZONE }}
+          config_timezone: America/Costa_Rica
           plugin_followup: yes
           plugin_languages: yes
 
@@ -140,4 +166,4 @@ jobs:
           user: faritvidal
           template: classic
           base: repositories
-          config_timezone: ${{ secrets.USER_TIMEZONE }}
+          config_timezone: America/Costa_Rica
